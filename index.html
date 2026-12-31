@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nori Design — ร้านของเรารับทำป้าย สติกเกอร์ และทำเว็บ</title>
+
+  <!-- โหลดฟอนต์ภาษาไทย Prompt ที่ใกล้เคียงกับต้นแบบในภาพหน้าจอ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- โหลด Tailwind CSS สำหรับช่วยจัดการ Layout แบบ Responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!--
+    ========================================================================
+    ส่วน CSS (สามารถคัดลอกเนื้อหาใน <style> นี้ไปวางเป็นไฟล์ css/styles.css ได้ทันที)
+    ========================================================================
+  -->
+  <style>
+    :root {
+      /* ชุดสีหลักตามภาพต้นแบบ Nori Design */
+      --bg-outer: #fcecf1;
+      --bg-outer-bottom: #fae4eb;
+      --bg-column: #fff7f9;
+      --surface-white: #ffffff;
+
+      --rose-deep: #8f3b49;
+      --rose-primary: #a04454;
+      --rose-primary-dark: #863442;
+      --rose-soft: #c97f8d;
+      --rose-border: #e5b8c1;
+      --rose-tint: #fdf1f4;
+
+      --text-main: #4a3539;
+      --text-muted: #7b5d63;
+      --sparkle-gold: #f6df8c;
+
+      --shadow-card: 0 8px 24px rgba(143, 59, 73, 0.08);
+      --shadow-soft: 0 5px 16px rgba(143, 59, 73, 0.07);
+      --shadow-cta: 0 10px 22px rgba(143, 59, 73, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: "Prompt", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-outer) 0%, var(--bg-outer-bottom) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* พื้นหลังประกายดาวสีเหลืองอ่อนบริเวณสองข้างของเนื้อหา (แสดงชัดบน iPad / คอมพิวเตอร์) */
+    .sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sparkle-cluster {
+      position: absolute;
+      opacity: 0.78;
+      animation: twinkle 4.2s ease-in-out infinite;
+    }
+
+    .sparkle-cluster.delay-1 {
+      animation-delay: 0.8s;
+    }
+
+    .sparkle-cluster.delay-2 {
+      animation-delay: 1.6s;
+    }
+
+    .sparkle-cluster.delay-3 {
+      animation-delay: 2.3s;
+    }
+
+    .sparkle-cluster.delay-4 {
+      animation-delay: 3.1s;
+    }
+
+    @keyframes twinkle {
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: scale(0.92);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.08);
+      }
+    }
+
+    /* คอลัมน์เนื้อหากึ่งกลางบน iPad และคอมพิวเตอร์ / เต็มหน้าจอบนมือถือ */
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .profile-column {
+      width: 100%;
+      max-width: 540px;
+      min-height: 100vh;
+      background-color: var(--bg-column);
+      padding: 20px 18px 96px;
+      box-shadow: 0 0 40px rgba(143, 59, 73, 0.07);
+    }
+
+    @media (min-width: 640px) {
+      .profile-column {
+        padding: 26px 28px 104px;
+      }
+    }
+
+    /* 1. แถบโปรโมชันทรงแคปซูลพื้นขาว (ปรับเพิ่มลูกเล่นข้อความวิ่งและแสงวิบวับ) */
+    .promo-pill {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #ffffff 0%, #fff8fa 50%, #ffffff 100%);
+      border: 1.5px solid rgba(229, 184, 193, 0.7);
+      border-radius: 9999px;
+      padding: 11px 0;
+      color: var(--rose-deep);
+      font-weight: 600;
+      font-size: 0.94rem;
+      line-height: 1.4;
+      box-shadow: 0 6px 18px rgba(143, 59, 73, 0.1);
+    }
+
+    /* แสงเงาจางๆ วิ่งผ่านแถบโปรโมชันเพื่อเพิ่มลูกเล่น */
+    .promo-pill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255, 232, 163, 0.32) 50%,
+        transparent 70%
+      );
+      transform: translateX(-100%);
+      animation: promoShimmer 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .promo-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: promoMarquee 14s linear infinite;
+    }
+
+    .promo-pill:hover .promo-marquee-track {
+      animation-play-state: paused;
+    }
+
+    .promo-marquee-item {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      padding-right: 44px;
+    }
+
+    @keyframes promoMarquee {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    @keyframes promoShimmer {
+      0%,
+      65% {
+        transform: translateX(-120%);
+      }
+      100% {
+        transform: translateX(120%);
+      }
+    }
+
+    /* 2. ส่วนแนะนำร้าน: โลโก้วงกลม + ชื่อร้าน + กล่องข้อความพูดคุย */
+    .logo-frame {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      padding: 3px;
+      background: linear-gradient(135deg, #e5a3b0 0%, #9b4252 100%);
+      box-shadow: 0 8px 20px rgba(143, 59, 73, 0.16);
+      position: relative;
+    }
+
+    @media (min-width: 400px) {
+      .logo-frame {
+        width: 108px;
+        height: 108px;
+      }
+    }
+
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background-color: #fff6f8;
+      border: 2.5px solid #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* สถานะเว้นตำแหน่งโลโก้เดิม (ไม่สร้างโลโก้ปลอมแทน) */
+    .logo-missing-slot {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      color: var(--rose-deep);
+      background: radial-gradient(circle at center, #fffdfd 0%, #fbeaf0 100%);
+      font-size: 0.68rem;
+      line-height: 1.3;
+      font-weight: 500;
+    }
+
+    .store-title {
+      color: var(--rose-deep);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    @media (min-width: 400px) {
+      .store-title {
+        font-size: 1.55rem;
+      }
+    }
+
+    .intro-bubble {
+      position: relative;
+      background-color: var(--surface-white);
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-soft);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    /* หางกล่องข้อความชี้ไปทางโลโก้ฝั่งซ้ายตามภาพ */
+    .intro-bubble::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 18px;
+      width: 12px;
+      height: 12px;
+      background-color: var(--surface-white);
+      transform: rotate(45deg);
+      border-radius: 2px;
+    }
+
+    /* 3. ปุ่มเต็มความกว้าง 2 ปุ่ม */
+    .btn-primary-rose {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 13px 20px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, var(--rose-primary) 0%, var(--rose-primary-dark) 100%);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.96rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-cta);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-primary-rose:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-rose:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-secondary-white {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 13px 20px;
+      border-radius: 9999px;
+      background-color: var(--surface-white);
+      color: var(--rose-deep);
+      font-weight: 600;
+      font-size: 0.96rem;
+      text-decoration: none;
+      border: 1.5px solid var(--rose-border);
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-secondary-white:hover {
+      background-color: #fffbfc;
+      border-color: var(--rose-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary-white:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    /* 4. หัวข้อบริการของเรา + ไอคอนวงกลม 5 รายการ */
+    .section-heading {
+      color: var(--rose-deep);
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .section-underline {
+      width: 44px;
+      height: 3px;
+      border-radius: 9999px;
+      background-color: #b76876;
+      margin-top: 6px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .service-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-main);
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .service-item[data-clickable="true"]:hover {
+      transform: translateY(-4px);
+    }
+
+    .service-item[data-clickable="true"]:active {
+      transform: translateY(0) scale(0.94);
+    }
+
+    .service-circle {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #ffffff 0%, #fff6f8 100%);
+      border: 1.5px solid rgba(229, 184, 193, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b56f7c;
+      box-shadow: 0 7px 18px rgba(143, 59, 73, 0.1);
+      transition: box-shadow 0.22s ease, color 0.22s ease, border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+    }
+
+    /* ลูกเล่นคลื่นน้ำเบาๆ แผ่เป็นวงรอบปุ่มบริการแต่ละอัน */
+    .service-circle::before,
+    .service-circle::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(201, 127, 141, 0.48);
+      box-shadow: 0 0 8px rgba(229, 184, 193, 0.24);
+      background: transparent;
+      pointer-events: none;
+      opacity: 0;
+      animation: waterRipple 3.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+    }
+
+    .service-circle::after {
+      animation-delay: 1.8s;
+    }
+
+    /* ไล่จังหวะคลื่นน้ำเบาๆ ต่อเนื่องกันทั้ง 5 ปุ่ม */
+    .service-item:nth-child(2) .service-circle::before {
+      animation-delay: 0.35s;
+    }
+    .service-item:nth-child(2) .service-circle::after {
+      animation-delay: 2.15s;
+    }
+    .service-item:nth-child(3) .service-circle::before {
+      animation-delay: 0.7s;
+    }
+    .service-item:nth-child(3) .service-circle::after {
+      animation-delay: 2.5s;
+    }
+    .service-item:nth-child(4) .service-circle::before {
+      animation-delay: 1.05s;
+    }
+    .service-item:nth-child(4) .service-circle::after {
+      animation-delay: 2.85s;
+    }
+    .service-item:nth-child(5) .service-circle::before {
+      animation-delay: 1.4s;
+    }
+    .service-item:nth-child(5) .service-circle::after {
+      animation-delay: 3.2s;
+    }
+
+    @keyframes waterRipple {
+      0% {
+        transform: scale(1);
+        opacity: 0.55;
+      }
+      100% {
+        transform: scale(1.26);
+        opacity: 0;
+      }
+    }
+
+    @media (min-width: 420px) {
+      .service-circle {
+        width: 66px;
+        height: 66px;
+      }
+    }
+
+    .service-item[data-clickable="true"]:hover .service-circle {
+      color: #ffffff;
+      border-color: var(--rose-primary);
+      background: linear-gradient(145deg, var(--rose-primary) 0%, var(--rose-deep) 100%);
+      box-shadow: 0 10px 22px rgba(143, 59, 73, 0.24);
+      transform: scale(1.04);
+    }
+
+    .service-item[data-clickable="true"]:hover .service-circle::before,
+    .service-item[data-clickable="true"]:hover .service-circle::after {
+      border-color: rgba(160, 68, 84, 0.55);
+    }
+
+    .service-item[data-clickable="true"]:hover .service-label {
+      color: var(--rose-deep);
+    }
+
+    .service-label {
+      margin-top: 9px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.25;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+
+    @media (min-width: 420px) {
+      .service-label {
+        font-size: 0.8rem;
+      }
+    }
+
+    /* 5. การ์ดรูปภาพหน้าหลัก 2 ใบ ขนาด 1:1 วางคู่กัน (แสดงเฉพาะรูป ไม่มีปุ่มลิงก์) */
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 280px) {
+      .shortcut-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shortcut-card {
+      background-color: var(--surface-white);
+      border-radius: 22px;
+      padding: 0;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .shortcut-img-wrap {
+      width: 100%;
+      height: 100%;
+      background-color: var(--rose-tint);
+    }
+
+    .shortcut-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 6. บล็อกสื่อมุมมนเต็มความกว้างใต้การ์ดทางลัด */
+    .media-block {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: var(--surface-white);
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .media-element {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      aspect-ratio: 16 / 10;
+    }
+
+    .media-placeholder {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(135deg, #fff9fb 0%, #faeef2 100%);
+    }
+
+    .media-placeholder-inner {
+      width: 100%;
+      height: 100%;
+      border: 1.5px dashed #dfa8b4;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      color: var(--text-muted);
+    }
+
+    /* การ์ตูนแอนิเมชันน่ารักสำรองกรณีเครือข่ายบล็อกลิงก์วิดีโอภายนอก */
+    .cute-cartoon-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(180deg, #ffeef4 0%, #fff7e8 68%, #dff3d8 68%, #c9e8bf 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cartoon-bunny {
+      animation: bunnyHop 1.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .cartoon-butterfly {
+      animation: butterflyFloat 3.4s ease-in-out infinite;
+    }
+
+    .cartoon-cloud {
+      animation: cloudDrift 7s ease-in-out infinite;
+    }
+
+    .cartoon-heart {
+      animation: heartPop 2.2s ease-in-out infinite;
+    }
+
+    @keyframes bunnyHop {
+      0%,
+      100% {
+        transform: translateY(0) scaleY(1);
+      }
+      35% {
+        transform: translateY(-14px) scaleY(1.03);
+      }
+      55% {
+        transform: translateY(0) scaleY(0.95);
+      }
+    }
+
+    @keyframes butterflyFloat {
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(-4deg);
+      }
+      50% {
+        transform: translate(-14px, -12px) rotate(6deg);
+      }
+    }
+
+    @keyframes cloudDrift {
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+      50% {
+        transform: translateX(12px);
+      }
+    }
+
+    @keyframes heartPop {
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: translateY(0) scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-8px) scale(1.12);
+      }
+    }
+
+    /* 7. การ์ดข้อมูลพื้นขาวมุมมน 4 ใบ พร้อมแถบชมพู-แดงกุหลาบบางๆ ด้านบน */
+    .info-card {
+      position: relative;
+      background-color: var(--surface-white);
+      border-radius: 22px;
+      padding: 22px 20px 22px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* แถบสีชมพู–แดงกุหลาบบาง ๆ ด้านบนการ์ดตามภาพ IMG_0898.jpg */
+    .info-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #d796a4 0%, #994150 55%, #8f3b49 100%);
+    }
+
+    .info-card-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .info-card-title {
+      color: var(--rose-deep);
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.89rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .check-icon {
+      flex-shrink: 0;
+      margin-top: 4px;
+      color: #cf8594;
+    }
+
+    /* 8. ปุ่มเปิด/ปิดเสียงทรงกลมลอยมุมขวาล่าง */
+    .floating-sound-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background-color: var(--surface-white);
+      border: 1.5px solid #dfb1ba;
+      color: var(--rose-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(143, 59, 73, 0.18);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    @media (min-width: 640px) {
+      .floating-sound-btn {
+        right: 24px;
+        bottom: 24px;
+        width: 54px;
+        height: 54px;
+      }
+    }
+
+    .floating-sound-btn:hover {
+      transform: scale(1.05);
+      background-color: #fffbfc;
+      box-shadow: 0 10px 26px rgba(143, 59, 73, 0.24);
+    }
+
+    .floating-sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* กล่องข้อความแจ้งเตือนแบบนุ่มนวล (ใช้แทน alert() เมื่อยังไม่ได้ตั้งค่าลิงก์หรือไฟล์เสียง) */
+    .toast-notice {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      width: max-content;
+      background-color: rgba(74, 53, 57, 0.94);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 9999px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(74, 53, 57, 0.26);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .toast-notice.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ป๊อปอัพแสดงรายละเอียดบริการ (งานป้าย / สติกเกอร์ / ธีมไลน์ / ทำเว็บ) */
+    .service-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(74, 53, 57, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .service-modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .service-modal {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background-color: var(--surface-white);
+      border-radius: 24px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 22px 48px rgba(74, 53, 57, 0.24);
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .service-modal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #d796a4 0%, #994150 55%, #8f3b49 100%);
+    }
+
+    .service-modal-backdrop.is-open .service-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .service-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .service-modal-title {
+      margin: 0;
+      color: var(--rose-deep);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .service-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1px solid var(--rose-border);
+      background-color: var(--rose-tint);
+      color: var(--rose-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .service-modal-close:hover {
+      background-color: #f9dfe6;
+      transform: scale(1.05);
+    }
+
+    .service-modal-img-wrap {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: var(--rose-tint);
+      margin-bottom: 14px;
+      border: 1px solid rgba(229, 184, 193, 0.55);
+    }
+
+    .service-modal-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+    }
+
+    .service-modal-subtitle {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--rose-deep);
+      margin: 0 0 8px;
+    }
+
+    .service-rate-list {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background-color: #fff9fb;
+      border: 1px solid rgba(229, 184, 193, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .service-rate-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed rgba(201, 127, 141, 0.32);
+    }
+
+    .service-rate-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .service-rate-price {
+      color: var(--rose-deep);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .service-modal-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <!-- เลเยอร์ประกายดาวสีเหลืองอ่อนกระจายเบา ๆ สองข้างของเนื้อหา -->
+  <div class="sparkle-layer" aria-hidden="true">
+    <!-- ฝั่งซ้าย -->
+    <svg class="sparkle-cluster" style="top: 14%; left: 6%; width: 22px;" viewBox="0 0 28 28" fill="none">
+      <path d="M14 2L16.2 11.8L26 14L16.2 16.2L14 26L11.8 16.2L2 14L11.8 11.8L14 2Z" fill="#f5dd86" />
+    </svg>
+    <svg class="sparkle-cluster delay-1" style="top: 35%; left: 13%; width: 26px;" viewBox="0 0 36 36" fill="none">
+      <path d="M22 4L24.5 14.5L35 17L24.5 19.5L22 30L19.5 19.5L9 17L19.5 14.5L22 4Z" fill="#f7e296" />
+      <path d="M7 2L8.2 6.8L13 8L8.2 9.2L7 14L5.8 9.2L1 8L5.8 6.8L7 2Z" fill="#f6dc84" />
+    </svg>
+    <svg class="sparkle-cluster delay-2" style="top: 36%; left: 4%; width: 18px;" viewBox="0 0 28 28" fill="none">
+      <path d="M14 2L16.2 11.8L26 14L16.2 16.2L14 26L11.8 16.2L2 14L11.8 11.8L14 2Z" fill="#f7e59f" />
+    </svg>
+    <svg class="sparkle-cluster delay-3" style="top: 66%; left: 10%; width: 24px;" viewBox="0 0 36 36" fill="none">
+      <path d="M20 5L22.2 14.8L32 17L22.2 19.2L20 29L17.8 19.2L8 17L17.8 14.8L20 5Z" fill="#f6de8a" />
+      <path d="M8 22L9.2 26.5L13.5 27.5L9.2 28.5L8 33L6.8 28.5L2.5 27.5L6.8 26.5L8 22Z" fill="#f8e6a3" />
+    </svg>
+    <svg class="sparkle-cluster delay-4" style="top: 84%; left: 7%; width: 16px;" viewBox="0 0 28 28" fill="none">
+      <path d="M14 2L16.2 11.8L26 14L16.2 16.2L14 26L11.8 16.2L2 14L11.8 11.8L14 2Z" fill="#f5dd86" />
+    </svg>
+
+    <!-- ฝั่งขวา -->
+    <svg class="sparkle-cluster delay-2" style="top: 20%; right: 11%; width: 22px;" viewBox="0 0 28 28" fill="none">
+      <path d="M14 2L16.2 11.8L26 14L16.2 16.2L14 26L11.8 16.2L2 14L11.8 11.8L14 2Z" fill="#f7e397" />
+    </svg>
+    <svg class="sparkle-cluster delay-1" style="top: 54%; right: 8%; width: 28px;" viewBox="0 0 36 36" fill="none">
+      <path d="M21 4L23.5 14.5L34 17L23.5 19.5L21 30L18.5 19.5L8 17L18.5 14.5L21 4Z" fill="#f6dc84" />
+      <path d="M8 6L9.1 10.5L13.5 11.5L9.1 12.5L8 17L6.9 12.5L2.5 11.5L6.9 10.5L8 6Z" fill="#f8e8a8" />
+    </svg>
+    <svg class="sparkle-cluster delay-3" style="top: 76%; right: 14%; width: 20px;" viewBox="0 0 28 28" fill="none">
+      <path d="M14 2L16.2 11.8L26 14L16.2 16.2L14 26L11.8 16.2L2 14L11.8 11.8L14 2Z" fill="#f5dd86" />
+    </svg>
+    <svg class="sparkle-cluster delay-4" style="top: 90%; right: 16%; width: 22px;" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4L20.5 14.5L31 17L20.5 19.5L18 30L15.5 19.5L5 17L15.5 14.5L18 4Z" fill="#f6df8c" />
+    </svg>
+  </div>
+
+  <!-- โครงสร้างหลักของหน้าเว็บไซต์ -->
+  <div class="page-shell">
+    <main class="profile-column flex flex-col gap-5">
+
+      <!-- ===============================================================
+           ส่วนที่ 1: แถบโปรโมชันทรงแคปซูลพื้นขาว (แบบข้อความวิ่ง)
+      ================================================================ -->
+      <header>
+        <div class="promo-pill" aria-label="มีโปรโมชั่นดีๆสำหรับเดือนนี้น้า">
+          <div class="promo-marquee-track">
+            <span class="promo-marquee-item">🌻มีโปรโมชั่นดีๆสำหรับเดือนนี้น้า✨</span>
+            <span class="promo-marquee-item" aria-hidden="true">🌻มีโปรโมชั่นดีๆสำหรับเดือนนี้น้า✨</span>
+            <span class="promo-marquee-item" aria-hidden="true">🌻มีโปรโมชั่นดีๆสำหรับเดือนนี้น้า✨</span>
+            <span class="promo-marquee-item" aria-hidden="true">🌻มีโปรโมชั่นดีๆสำหรับเดือนนี้น้า✨</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===============================================================
+           ส่วนที่ 2: ส่วนแนะนำร้าน (โลโก้วงกลม + ชื่อ Nori Design + กล่องข้อความ)
+      ================================================================ -->
+      <section aria-label="แนะนำร้าน Nori Design" class="flex items-start gap-4 mt-1">
+        <!-- โลโก้วงกลมด้านซ้าย: ใช้ไฟล์เดิมของร้านเท่านั้น ไม่สร้างโลโก้ขึ้นมาแทน -->
+        <div class="logo-frame">
+          <div class="logo-inner" id="storeLogoContainer">
+            <!-- JS จะโหลดไฟล์โลโก้เดิมจาก CONFIG.logo.src หากยังไม่มีไฟล์จะแสดงกรอบเว้นตำแหน่ง -->
+          </div>
+        </div>
+
+        <!-- ชื่อร้านและกล่องข้อความแนะนำร้านด้านขวา -->
+        <div class="flex-1 min-w-0">
+          <h1 class="store-title mb-2.5">Nori Design</h1>
+          <div class="intro-bubble">
+            <p class="m-0">
+              ร้านโนริยินดีให้บริการค่า 🌻<br />
+              รับทำป้าย สติกเกอร์ ออกแบบ/ทำเว็บร้านสุดจึ้ง<br />
+              🌈สามารถสอบถามได้เลยนะคะ💗
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           ส่วนที่ 3: ปุ่มเต็มความกว้าง 2 ปุ่มเรียงลงมา
+      ================================================================ -->
+      <section aria-label="ปุ่มติดต่อและเช็คคิว" class="flex flex-col gap-3 mt-1">
+        <!-- ปุ่มที่ 1: ทักแชท / สอบถามได้เลยนะคะ (พื้นแดงกุหลาบ ไอคอน Facebook) -->
+        <a
+          id="btnChat"
+          href="#"
+          class="btn-primary-rose"
+          data-link-key="chat"
+          data-link-label="ทักแชท / สอบถามได้เลยนะคะ"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+          <span>ทักแชท / สอบถามได้เลยนะคะ</span>
+        </a>
+
+        <!-- ปุ่มที่ 2: จุดเช็คคิว / สถานะงาน (พื้นขาว ขอบชมพู ไอคอนปฏิทิน) -->
+        <a
+          id="btnQueue"
+          href="#"
+          class="btn-secondary-white"
+          data-link-key="queue"
+          data-link-label="จุดเช็คคิว / สถานะงาน"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="16" rx="3" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.9" />
+            <path d="M8 2.8V6M16 2.8V6M3.5 9.2H20.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            <path d="M9.2 14.5L11.2 16.5L15 12.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>จุดเช็คคิว / สถานะงาน</span>
+        </a>
+      </section>
+
+      <!-- ===============================================================
+           ส่วนที่ 4: บริการของเรา + ไอคอนวงกลม 5 รายการ (กดดูป๊อปอัพ / เชื่อมลิงก์)
+      ================================================================ -->
+      <section aria-labelledby="services-title" class="mt-2">
+        <h2 id="services-title" class="section-heading">บริการของเรา</h2>
+        <div class="section-underline" aria-hidden="true"></div>
+
+        <div class="services-grid" role="list">
+          <!-- 1. งานป้าย (เปิดป๊อปอัพ) -->
+          <button
+            type="button"
+            class="service-item"
+            role="listitem"
+            data-service-key="banner"
+            data-clickable="true"
+            aria-label="ดูรายละเอียดและเรทราคางานป้าย"
+          >
+            <div class="service-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.9" fill="currentColor" fill-opacity="0.12" />
+                <circle cx="8.5" cy="10" r="1.6" fill="currentColor" />
+                <path d="M5.5 16.5L10 12L13 15L15.5 12.5L18.5 16.5H5.5Z" fill="currentColor" />
+              </svg>
+            </div>
+            <span class="service-label">งานป้าย</span>
+          </button>
+
+          <!-- 2. สติกเกอร์ (เปิดป๊อปอัพ) -->
+          <button
+            type="button"
+            class="service-item"
+            role="listitem"
+            data-service-key="sticker"
+            data-clickable="true"
+            aria-label="ดูรายละเอียดและเรทราคาสติกเกอร์"
+          >
+            <div class="service-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14L14 19H6.5C5.67 19 5 18.33 5 17.5V4.5Z" fill="currentColor" fill-opacity="0.88" />
+                <path d="M14 19V15.5C14 14.67 14.67 14 15.5 14H19L14 19Z" fill="#ffffff" fill-opacity="0.7" />
+              </svg>
+            </div>
+            <span class="service-label">สติกเกอร์</span>
+          </button>
+
+          <!-- 3. ธีมไลน์ (เปิดป๊อปอัพเรทราคา) -->
+          <button
+            type="button"
+            class="service-item"
+            role="listitem"
+            data-service-key="lineTheme"
+            data-clickable="true"
+            aria-label="ดูเรทราคาธีมไลน์"
+          >
+            <div class="service-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="4" width="17" height="14.5" rx="4.5" fill="currentColor" fill-opacity="0.9" />
+                <path d="M9.5 18L12 21L14.5 18H9.5Z" fill="currentColor" fill-opacity="0.9" />
+                <text x="12" y="13.2" text-anchor="middle" fill="#ffffff" font-size="5.6" font-weight="700" font-family="Prompt, sans-serif">LINE</text>
+              </svg>
+            </div>
+            <span class="service-label">ธีมไลน์</span>
+          </button>
+
+          <!-- 4. ทำเว็บ (เปิดป๊อปอัพ) -->
+          <button
+            type="button"
+            class="service-item"
+            role="listitem"
+            data-service-key="website"
+            data-clickable="true"
+            aria-label="ดูรายละเอียดและเรทราคาทำเว็บ"
+          >
+            <div class="service-circle">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="M9.5 8.8L7.5 10.5L9.5 12.2M14.5 8.8L16.5 10.5L14.5 12.2M12.6 8.3L11.4 12.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M2.5 18.5H21.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="service-label">ทำเว็บ</span>
+          </button>
+
+          <!-- 5. เข้ากลุ่ม (เชื่อมลิงก์โดยตรง) -->
+          <a
+            href="#"
+            class="service-item"
+            role="listitem"
+            data-service-key="group"
+            data-clickable="true"
+            aria-label="เข้ากลุ่ม"
+          >
+            <div class="service-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="8.2" r="2.6" />
+                <circle cx="6.5" cy="9.5" r="2" opacity="0.82" />
+                <circle cx="17.5" cy="9.5" r="2" opacity="0.82" />
+                <path d="M7.5 17.2C7.5 14.5 9.4 12.8 12 12.8C14.6 12.8 16.5 14.5 16.5 17.2H7.5Z" />
+                <path d="M3.2 17.2C3.2 15.3 4.5 14 6.4 14C7.1 14 7.7 14.2 8.2 14.5C7.4 15.2 6.9 16.1 6.8 17.2H3.2Z" opacity="0.82" />
+                <path d="M20.8 17.2H17.2C17.1 16.1 16.6 15.2 15.8 14.5C16.3 14.2 16.9 14 17.6 14C19.5 14 20.8 15.3 20.8 17.2Z" opacity="0.82" />
+              </svg>
+            </div>
+            <span class="service-label">เข้ากลุ่ม</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           ส่วนที่ 5: รูปภาพหน้าหลัก 2 รูปขนาด 1:1 วางคู่กัน (ไม่มีปุ่มลิงก์)
+      ================================================================ -->
+      <section aria-label="รูปภาพแนะนำร้าน" class="shortcut-grid mt-2">
+        <!-- รูปซ้าย ขนาด 1:1 -->
+        <div class="shortcut-card">
+          <div class="shortcut-img-wrap">
+            <img
+              id="shortcutImgPortfolio"
+              class="shortcut-img"
+              src="https://i.postimg.cc/Y2Y4hMTn/IMG-0994.jpg"
+              alt="รูปภาพตัวอย่างผลงานร้าน Nori Design 1"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        <!-- รูปขวา ขนาด 1:1 -->
+        <div class="shortcut-card">
+          <div class="shortcut-img-wrap">
+            <img
+              id="shortcutImgCatalog"
+              class="shortcut-img"
+              src="https://i.postimg.cc/jq3sx9Sp/IMG-0995.jpg"
+              alt="รูปภาพตัวอย่างผลงานร้าน Nori Design 2"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           ส่วนที่ 6: บล็อกสื่อมุมมนเต็มความกว้างใต้การ์ดทางลัด
+           (เว้นตำแหน่งไว้สำหรับไฟล์วิดีโอหรือรูปภาพต้นฉบับจากเว็บเดิม)
+      ================================================================ -->
+      <section aria-label="สื่อแนะนำร้าน" class="media-block mt-1" id="mediaBlock">
+        <!-- JS จะแสดง <video> หรือ <img> จาก CONFIG.media หากยังไม่มีไฟล์จะแสดงกรอบเว้นตำแหน่ง -->
+      </section>
+
+      <!-- ===============================================================
+           ส่วนที่ 7: การ์ดข้อมูลพื้นขาวมุมมน 4 ใบเรียงลงมา
+      ================================================================ -->
+      <section aria-label="รายละเอียดบริการและเงื่อนไขร้าน" class="flex flex-col gap-5 mt-1">
+
+        <!-- การ์ดที่ 1: เรทราคางานที่รับทำ -->
+        <article class="info-card">
+          <div class="info-card-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color: #b76b79;">
+              <rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="currentColor" fill-opacity="0.88" />
+              <circle cx="12" cy="12" r="2.6" fill="#ffffff" />
+              <circle cx="6.2" cy="12" r="1.1" fill="#ffffff" />
+              <circle cx="17.8" cy="12" r="1.1" fill="#ffffff" />
+            </svg>
+            <h2 class="info-card-title">เรทราคางานที่รับทำ</h2>
+          </div>
+
+          <ul class="info-list">
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>งานป้ายเริ่มต้น 89.-</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>สติกเกอร์แชท/ไอจีเริ่มต้น 59.-</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>สติกเกอร์ไลน์รูปตัวเอง/ลูกอื่นๆ เริ่มต้น 189.-</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>ทำเว็บร้านค้า เริ่มต้น 129.-</span>
+            </li>
+          </ul>
+        </article>
+
+        <!-- การ์ดที่ 2: ขั้นตอนการเข้ากลุ่ม -->
+        <article class="info-card">
+          <div class="info-card-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color: #b76b79;">
+              <circle cx="9.5" cy="8.2" r="2.4" />
+              <circle cx="15.8" cy="9.2" r="1.9" opacity="0.8" />
+              <path d="M5.2 16.8C5.2 14.3 7.1 12.7 9.5 12.7C11.9 12.7 13.8 14.3 13.8 16.8H5.2Z" />
+              <circle cx="17.2" cy="15.8" r="2.4" opacity="0.9" />
+              <circle cx="17.2" cy="15.8" r="0.9" fill="#ffffff" />
+            </svg>
+            <h2 class="info-card-title">ขั้นตอนการเข้ากลุ่ม</h2>
+          </div>
+
+          <ul class="info-list">
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>ดูตัวอย่างแล้วแคปรูปกลุ่มที่สนใจ ทักเฟสได้เลย</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>รวมยอด โอนเงิน</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>รอดึงเข้ากลุ่มได้เลย</span>
+            </li>
+          </ul>
+        </article>
+
+        <!-- การ์ดที่ 3: เงื่อนไขงานป้าย/สติกเกอร์ -->
+        <article class="info-card">
+          <div class="info-card-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color: #b76b79;">
+              <rect x="5" y="4.5" width="14" height="16.5" rx="2.5" fill="currentColor" fill-opacity="0.9" />
+              <rect x="8.5" y="2.5" width="7" height="3.5" rx="1.2" fill="#8f3b49" />
+              <path d="M8.5 10.5H15.5M8.5 14H15.5M8.5 17.2H13" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <h2 class="info-card-title">เงื่อนไขงานป้าย/สติกเกอร์</h2>
+          </div>
+
+          <ul class="info-list">
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>ตามปกติรองาน 1-2 วัน แล้วแต่คิวของวันนั้นๆ</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>งานเร่ง *2 ของราคา</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>งานเว็บรอประมาณ 4-8ชั่วโมง ของแต่ละคิว</span>
+            </li>
+          </ul>
+        </article>
+
+        <!-- การ์ดที่ 4: กฎของร้าน (คัดข้อความตามภาพต้นฉบับ ไม่เติมข้อความที่ขาดเอง) -->
+        <article class="info-card">
+          <div class="info-card-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color: #b76b79;">
+              <circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.9" />
+              <path d="M12 7.5V13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="12" cy="16.4" r="1.2" fill="#ffffff" />
+            </svg>
+            <h2 class="info-card-title">กฎของร้าน <span aria-hidden="true">📍</span></h2>
+          </div>
+
+          <ul class="info-list">
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>โอนเงินแล้วไม่รับโอนคืนทุกกรณี</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>โอนผิดโอนเกินทางร้านไม่รับผิดชอบ</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>ถ้าโอนเงินแล้วทางร้านไม่คืนเงินทุกกรณีนะคะ</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>หากยกเลิกงานหลังส่งบรีฟมาแล้ว หากงานเริ่มไปแล้วจะคืนแค่ 50% ค่ะ</span>
+            </li>
+            <li>
+              <svg class="check-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10.5L8 14.5L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <!-- หมายเหตุ: ข้อความข้อสุดท้ายในภาพ IMG_0898.jpg เห็นถึงคำว่า "และส่งงานให้ตาม" จึงคงไว้ตามภาพเดิมโดยไม่เติมเอง -->
+              <span>หากยกเลิกหลังจากเช็คงาน = ไม่คืน และส่งงานให้ตาม</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===============================================================
+       ส่วนที่ 8: ปุ่มเปิด/ปิดเสียงทรงกลมลอยมุมขวาล่าง + องค์ประกอบเสียง
+  ================================================================ -->
+  <audio id="bgAudio" loop preload="none"></audio>
+
+  <button
+    type="button"
+    id="soundToggleBtn"
+    class="floating-sound-btn"
+    aria-label="เปิดเสียง"
+    aria-pressed="false"
+    title="เปิด / ปิดเสียง"
+  >
+    <!-- ไอคอนปิดเสียง (เริ่มต้นเหมือนภาพ IMG_0897.jpg) -->
+    <svg id="iconMuted" width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 9.5H8.2L13.5 5.2V18.8L8.2 14.5H4.5C3.95 14.5 3.5 14.05 3.5 13.5V10.5C3.5 9.95 3.95 9.5 4.5 9.5Z" fill="currentColor" />
+      <path d="M16.5 9.5L20.5 13.5M20.5 9.5L16.5 13.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+    </svg>
+
+    <!-- ไอคอนเปิดเสียง (เหมือนภาพ IMG_0898.jpg) -->
+    <svg id="iconUnmuted" class="hidden" width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 9.5H8.2L13.5 5.2V18.8L8.2 14.5H4.5C3.95 14.5 3.5 14.05 3.5 13.5V10.5C3.5 9.95 3.95 9.5 4.5 9.5Z" fill="currentColor" />
+      <path d="M16.4 9.2C17.4 10.2 17.9 11.1 17.9 12C17.9 12.9 17.4 13.8 16.4 14.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <path d="M18.8 6.8C20.4 8.3 21.2 10 21.2 12C21.2 14 20.4 15.7 18.8 17.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <!-- ป๊อปอัพแสดงข้อมูลบริการ (งานป้าย / สติกเกอร์ / ธีมไลน์ / ทำเว็บ) -->
+  <div
+    id="serviceModalBackdrop"
+    class="service-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="serviceModalTitle"
+    aria-hidden="true"
+  >
+    <div class="service-modal" id="serviceModalDialog">
+      <div class="service-modal-header">
+        <h3 id="serviceModalTitle" class="service-modal-title">รายละเอียดบริการ</h3>
+        <button
+          type="button"
+          id="serviceModalCloseBtn"
+          class="service-modal-close"
+          aria-label="ปิดหน้าต่าง"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- รูปตัวอย่าง 1 รูป (แสดงเฉพาะงานป้าย สติกเกอร์ และทำเว็บ) -->
+      <div id="serviceModalImgWrap" class="service-modal-img-wrap hidden">
+        <img id="serviceModalImg" class="service-modal-img" src="" alt="" />
+      </div>
+
+      <!-- เรทราคางานแต่ละแบบ -->
+      <p class="service-modal-subtitle">เรทราคางานแต่ละแบบ</p>
+      <ul id="serviceModalRateList" class="service-rate-list"></ul>
+
+      <!-- หมายเหตุเพิ่มเติม (ถ้ามี) -->
+      <p id="serviceModalNote" class="service-modal-note hidden"></p>
+
+      <!-- ปุ่มเชื่อมลิงก์ในป๊อปอัพ -->
+      <a
+        id="serviceModalActionBtn"
+        href="#"
+        class="btn-primary-rose hidden"
+      >
+        <span id="serviceModalActionLabel">ดูตัวอย่าง / สั่งทำ</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- กล่องแจ้งเตือนแบบ Toast (ไม่ใช้ alert) -->
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
+
+  <!--
+    ========================================================================
+    ส่วน JavaScript (สามารถคัดลอกเนื้อหาใน <script> นี้ไปวางเป็นไฟล์ js/app.js ได้ทันที)
+    ========================================================================
+  -->
+  <script>
+    /**
+     * ศูนย์รวมการตั้งค่าลิงก์และไฟล์ต้นฉบับของร้าน Nori Design
+     * ------------------------------------------------------------------------
+     * สามารถแก้ไข URL รูปภาพ ลิงก์ปุ่ม และเรทราคาในป๊อปอัพได้ที่อ็อบเจกต์นี้จุดเดียว
+     */
+    const STORE_CONFIG = {
+      // ไฟล์โลโก้เดิมของร้าน (อัปเดตตาม URL ที่ระบุ)
+      logo: {
+        src: "https://i.postimg.cc/YqBtLkMm/att-b-TBt8GNQs1JNUVZ4Z20Nqzig-JMn-Jm-Dz-Tg6i-Hdk-XGp-Vg.jpg",
+        alt: "โลโก้ร้าน Nori Design"
+      },
+
+      // ลิงก์ปุ่มหลักและทางลัด (กรอกลิงก์เดิมจากเว็บต้นฉบับ)
+      links: {
+        chat: "",       // ลิงก์ปุ่ม "ทักแชท / สอบถามได้เลยนะคะ"
+        queue: "",      // ลิงก์ปุ่ม "จุดเช็คคิว / สถานะงาน"
+        portfolio: "",  // ลิงก์การ์ด "ตัวอย่างงาน"
+        catalog: ""     // ลิงก์การ์ด "เลือกของทำป้าย /สติกเกอร์"
+      },
+
+      // รูปภาพ 1:1 บนหน้าหลัก 2 รูป (คละจากรูปทั้ง 2 รูปที่ส่งมา)
+      shortcuts: {
+        portfolioImage: "https://i.postimg.cc/Y2Y4hMTn/IMG-0994.jpg",
+        catalogImage: "https://i.postimg.cc/jq3sx9Sp/IMG-0995.jpg"
+      },
+
+      // ลิงก์ของปุ่มเข้ากลุ่มในส่วนบริการของเรา
+      services: {
+        group: ""       // ลิงก์ปุ่ม "เข้ากลุ่ม"
+      },
+
+      // ข้อมูลป๊อปอัพสำหรับบริการ 4 รายการ (งานป้าย, สติกเกอร์, ธีมไลน์, ทำเว็บ)
+      serviceModals: {
+        banner: {
+          title: "งานป้าย",
+          image: "https://i.postimg.cc/Y2Y4hMTn/IMG-0994.jpg",
+          imageAlt: "ตัวอย่างงานป้ายร้าน Nori Design",
+          rates: [
+            { name: "งานป้ายโฆษณา / ป้ายร้านค้า", price: "เริ่มต้น 89.-" },
+            { name: "ป้ายเรทราคา / ตารางโปรโมชัน", price: "เริ่มต้น 99.-" },
+            { name: "ป้ายเปิด-ปิดร้าน / ป้ายประกาศ", price: "เริ่มต้น 89.-" },
+            { name: "งานเร่งด่วน", price: "*2 ของราคา" }
+          ],
+          note: "ตามปกติรองาน 1-2 วัน แล้วแต่คิวของวันนั้นๆ (สามารถแก้ไขรายละเอียดเรทราคาและรูปตัวอย่างใน STORE_CONFIG ได้)",
+          linkLabel: "ดูตัวอย่าง / สั่งทำป้าย",
+          linkUrl: ""
+        },
+        sticker: {
+          title: "สติกเกอร์",
+          image: "https://i.postimg.cc/jq3sx9Sp/IMG-0995.jpg",
+          imageAlt: "ตัวอย่างงานสติกเกอร์ร้าน Nori Design",
+          rates: [
+            { name: "สติกเกอร์แชท / ไอจี", price: "เริ่มต้น 59.-" },
+            { name: "สติกเกอร์ไลน์รูปตัวเอง / ลูกอื่นๆ", price: "เริ่มต้น 189.-" },
+            { name: "เพิ่มข้อความ / ปรับแต่งพิเศษ", price: "สอบถามเพิ่มเติม" },
+            { name: "งานเร่งด่วน", price: "*2 ของราคา" }
+          ],
+          note: "ตามปกติรองาน 1-2 วัน แล้วแต่คิวของวันนั้นๆ (สามารถเปลี่ยนรูปตัวอย่างและใส่ลิงก์สั่งทำใน STORE_CONFIG ได้)",
+          linkLabel: "ดูตัวอย่าง / สั่งทำสติกเกอร์",
+          linkUrl: ""
+        },
+        lineTheme: {
+          title: "ธีมไลน์",
+          image: "", // ธีมไลน์แสดงเฉพาะเรทราคาต่างๆ ตามที่ระบุ
+          rates: [
+            { name: "ธีมไลน์แบบพร้อมใช้ / ปรับชื่อร้าน", price: "สอบถามเรทราคา" },
+            { name: "ธีมไลน์ออกแบบใหม่โทนสีเฉพาะร้าน", price: "สอบถามเรทราคา" },
+            { name: "ธีมไลน์รูปตัวเอง / ตัวการ์ตูน", price: "สอบถามเรทราคา" },
+            { name: "งานเร่งด่วน", price: "*2 ของราคา" }
+          ],
+          note: "สามารถปรับแก้ตัวเลขเรทราคาธีมไลน์แต่ละแบบได้โดยตรงที่ STORE_CONFIG.serviceModals.lineTheme.rates ค่ะ",
+          linkLabel: "",
+          linkUrl: ""
+        },
+        website: {
+          title: "ทำเว็บ",
+          image: "https://i.postimg.cc/Y2Y4hMTn/IMG-0994.jpg",
+          imageAlt: "ตัวอย่างงานทำเว็บร้านค้า Nori Design",
+          rates: [
+            { name: "ทำเว็บร้านค้า / เว็บโปรไฟล์รวมลิงก์", price: "เริ่มต้น 129.-" },
+            { name: "เพิ่มหน้าย่อย / ป๊อปอัพ / ลูกเล่นพิเศษ", price: "คิดตามรายละเอียด" },
+            { name: "ระยะเวลาจัดทำ", price: "ประมาณ 4-8 ชม./คิว" }
+          ],
+          note: "งานเว็บรอประมาณ 4-8 ชั่วโมง ของแต่ละคิว (สามารถใส่รูปตัวอย่างจริงและลิงก์สั่งทำใน STORE_CONFIG ได้)",
+          linkLabel: "ดูตัวอย่าง / สั่งทำเว็บ",
+          linkUrl: ""
+        }
+      },
+
+      // บล็อกสื่อใต้การ์ดทางลัด: วิดีโอการ์ตูนกระต่ายน่ารัก (Big Buck Bunny) พร้อมเสียง
+      media: {
+        type: "video",
+        src: "https://www.w3schools.com/html/mov_bbb.mp4",
+        fallbackSrc: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        poster: "",
+        alt: "วิดีโอการ์ตูนน่ารักร้าน Nori Design"
+      },
+
+      // ระบบเสียงของปุ่มมุมขวาล่าง: ใช้เสียงจากวิดีโอในบล็อกสื่อ
+      audio: {
+        src: "",
+        useVideoAudio: true
+      }
+    };
+
+    // ตัวแปรควบคุมสถานะข้อความแจ้งเตือนและระบบเสียง
+    let toastTimer = null;
+    let isSoundOn = false;
+    let showcaseVideoEl = null;
+
+    /**
+     * แสดงข้อความแจ้งเตือนด้านล่างหน้าจอแบบนุ่มนวล (แทนการใช้ alert)
+     * @param {string} message - ข้อความที่ต้องการแสดง
+     */
+    function showToast(message) {
+      const toastEl = document.getElementById("toastNotice");
+      if (!toastEl) return;
+
+      toastEl.textContent = message;
+      toastEl.classList.add("is-visible");
+
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("is-visible");
+      }, 3000);
+    }
+
+    /**
+     * แสดงโลโก้เดิมของร้าน หรือเว้นตำแหน่งรอไฟล์โลโก้เดิมโดยไม่สร้างโลโก้ปลอม
+     */
+    function renderStoreLogo() {
+      const container = document.getElementById("storeLogoContainer");
+      if (!container) return;
+
+      const renderMissingSlot = () => {
+        container.innerHTML = `
+          <div class="logo-missing-slot" title="รอไฟล์โลโก้เดิมของร้านใน assets/">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="margin-bottom: 4px; color: #b76b79;">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" />
+              <path d="M12 8.5V15.5M8.5 12H15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span>รอไฟล์โลโก้เดิม</span>
+          </div>
+        `;
+      };
+
+      if (!STORE_CONFIG.logo.src) {
+        renderMissingSlot();
+        return;
+      }
+
+      const img = document.createElement("img");
+      img.src = STORE_CONFIG.logo.src;
+      img.alt = STORE_CONFIG.logo.alt;
+      img.onerror = renderMissingSlot;
+      container.innerHTML = "";
+      container.appendChild(img);
+    }
+
+    /**
+     * แสดงบล็อกสื่อใต้การ์ดทางลัด (รองรับทั้งวิดีโอและรูปภาพ)
+     * หากยังไม่มีไฟล์เดิม จะเว้นตำแหน่งไว้อย่างเรียบร้อย
+     */
+    function renderMediaBlock() {
+      const mediaBlock = document.getElementById("mediaBlock");
+      if (!mediaBlock) return;
+
+      // กรณีลิงก์วิดีโอภายนอกโหลดไม่ได้ ให้แสดงการ์ตูนแอนิเมชันกระต่ายน้อยสุดน่ารักแทน
+      const renderPlaceholder = () => {
+        showcaseVideoEl = null;
+        mediaBlock.innerHTML = `
+          <div class="cute-cartoon-stage" role="img" aria-label="การ์ตูนกระต่ายน่ารัก Nori Design">
+            <svg viewBox="0 0 400 250" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <!-- ก้อนเมฆพาสเทลลอยเบาๆ -->
+              <g class="cartoon-cloud" fill="#ffffff" opacity="0.92">
+                <circle cx="80" cy="54" r="18" />
+                <circle cx="100" cy="48" r="22" />
+                <circle cx="122" cy="56" r="16" />
+                <rect x="78" y="54" width="46" height="18" rx="9" />
+              </g>
+              <g class="cartoon-cloud" fill="#ffffff" opacity="0.88" style="animation-delay: 1.5s;">
+                <circle cx="288" cy="46" r="14" />
+                <circle cx="304" cy="40" r="18" />
+                <circle cx="322" cy="47" r="13" />
+                <rect x="286" y="46" width="38" height="14" rx="7" />
+              </g>
+
+              <!-- ดอกทานตะวันยิ้มด้านซ้าย -->
+              <g transform="translate(86, 152)">
+                <path d="M0 16 V48" stroke="#7fb77e" stroke-width="5" stroke-linecap="round" />
+                <ellipse cx="-10" cy="34" rx="9" ry="5" transform="rotate(-24 -10 34)" fill="#8ac489" />
+                <ellipse cx="10" cy="38" rx="9" ry="5" transform="rotate(24 10 38)" fill="#8ac489" />
+                <g fill="#ffd460">
+                  <circle cx="0" cy="-16" r="8" /><circle cx="12" cy="-11" r="8" />
+                  <circle cx="16" cy="0" r="8" /><circle cx="12" cy="11" r="8" />
+                  <circle cx="0" cy="16" r="8" /><circle cx="-12" cy="11" r="8" />
+                  <circle cx="-16" cy="0" r="8" /><circle cx="-12" cy="-11" r="8" />
+                </g>
+                <circle cx="0" cy="0" r="12" fill="#8f5443" />
+                <circle cx="-4" cy="-2" r="1.6" fill="#ffffff" />
+                <circle cx="4" cy="-2" r="1.6" fill="#ffffff" />
+                <path d="M-3.5 3.5 Q0 7 3.5 3.5" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" />
+              </g>
+
+              <!-- หัวใจลอยวิบวับ -->
+              <path class="cartoon-heart" d="M242 92 C242 87 249 85 251 90 C253 85 260 87 260 92 C260 98 251 104 251 104 C251 104 242 98 242 92Z" fill="#e87a90" />
+
+              <!-- ผีเสื้อสีชมพู-เหลืองบินเล่น -->
+              <g class="cartoon-butterfly" transform="translate(292, 108)">
+                <ellipse cx="-8" cy="-4" rx="10" ry="7" transform="rotate(-22 -8 -4)" fill="#f7a8b8" />
+                <ellipse cx="8" cy="-4" rx="10" ry="7" transform="rotate(22 8 -4)" fill="#f7a8b8" />
+                <ellipse cx="-6" cy="6" rx="7" ry="5" transform="rotate(18 -6 6)" fill="#fce08b" />
+                <ellipse cx="6" cy="6" rx="7" ry="5" transform="rotate(-18 6 6)" fill="#fce08b" />
+                <rect x="-2" y="-7" width="4" height="16" rx="2" fill="#8f3b49" />
+              </g>
+
+              <!-- กระต่ายน้อยกระโดดดึ๋งๆ ตรงกลาง -->
+              <g class="cartoon-bunny" transform="translate(200, 160)">
+                <!-- เงาพื้น -->
+                <ellipse cx="0" cy="46" rx="34" ry="8" fill="#a8cf9e" opacity="0.55" />
+                <!-- หูกระต่าย -->
+                <ellipse cx="-14" cy="-42" rx="10" ry="26" transform="rotate(-10 -14 -42)" fill="#ffffff" stroke="#e5b8c1" stroke-width="2" />
+                <ellipse cx="-14" cy="-41" rx="5" ry="17" transform="rotate(-10 -14 -41)" fill="#f9ccd6" />
+                <ellipse cx="14" cy="-42" rx="10" ry="26" transform="rotate(10 14 -42)" fill="#ffffff" stroke="#e5b8c1" stroke-width="2" />
+                <ellipse cx="14" cy="-41" rx="5" ry="17" transform="rotate(10 14 -41)" fill="#f9ccd6" />
+                <!-- ตัวและหัวกลมๆ -->
+                <ellipse cx="0" cy="18" rx="30" ry="25" fill="#ffffff" stroke="#e5b8c1" stroke-width="2" />
+                <circle cx="0" cy="-10" r="28" fill="#ffffff" stroke="#e5b8c1" stroke-width="2" />
+                <!-- แก้มชมพูและหน้าตา -->
+                <circle cx="-13" cy="-5" r="5" fill="#fbc1ce" opacity="0.85" />
+                <circle cx="13" cy="-5" r="5" fill="#fbc1ce" opacity="0.85" />
+                <circle cx="-9" cy="-12" r="3" fill="#4a3539" />
+                <circle cx="9" cy="-12" r="3" fill="#4a3539" />
+                <circle cx="-10" cy="-13" r="1" fill="#ffffff" />
+                <circle cx="8" cy="-13" r="1" fill="#ffffff" />
+                <ellipse cx="0" cy="-8" rx="2.8" ry="2" fill="#e87a90" />
+                <path d="M-4 -4 Q0 -1 4 -4" stroke="#4a3539" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                <!-- มือเล็กๆ ถือโบว์สีแดงกุหลาบ -->
+                <circle cx="-14" cy="14" r="6" fill="#ffffff" stroke="#e5b8c1" stroke-width="1.8" />
+                <circle cx="14" cy="14" r="6" fill="#ffffff" stroke="#e5b8c1" stroke-width="1.8" />
+                <path d="M-8 14 L0 18 L-8 22 Z M8 14 L0 18 L8 22 Z" fill="#a04454" />
+                <circle cx="0" cy="18" r="3" fill="#8f3b49" />
+              </g>
+            </svg>
+          </div>
+        `;
+      };
+
+      if (!STORE_CONFIG.media.src) {
+        renderPlaceholder();
+        return;
+      }
+
+      mediaBlock.innerHTML = "";
+
+      if (STORE_CONFIG.media.type === "video") {
+        const video = document.createElement("video");
+        video.className = "media-element";
+        video.src = STORE_CONFIG.media.src;
+        if (STORE_CONFIG.media.poster) {
+          video.poster = STORE_CONFIG.media.poster;
+        }
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true; // เริ่มต้นปิดเสียงเพื่อให้เบราว์เซอร์มือถือเล่นอัตโนมัติได้
+        video.playsInline = true;
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
+
+        let triedFallback = false;
+        video.onerror = () => {
+          if (!triedFallback && STORE_CONFIG.media.fallbackSrc) {
+            triedFallback = true;
+            video.src = STORE_CONFIG.media.fallbackSrc;
+            video.load();
+            video.play().catch(() => {});
+          } else {
+            renderPlaceholder();
+          }
+        };
+
+        // แตะที่วิดีโอเพื่อเริ่มเล่นกรณีเบราว์เซอร์จำกัดการเล่นอัตโนมัติ
+        video.addEventListener("click", () => {
+          if (video.paused) {
+            video.play().catch(() => {});
+          }
+        });
+
+        showcaseVideoEl = video;
+        mediaBlock.appendChild(video);
+      } else {
+        const img = document.createElement("img");
+        img.className = "media-element";
+        img.src = STORE_CONFIG.media.src;
+        img.alt = STORE_CONFIG.media.alt;
+        img.onerror = renderPlaceholder;
+
+        showcaseVideoEl = null;
+        mediaBlock.appendChild(img);
+      }
+    }
+
+    /**
+     * โหลดรูปภาพสำหรับการ์ดทางลัด 2 ใบ พร้อมภาพสำรองกรณีโหลดไม่สำเร็จ
+     */
+    function renderShortcutImages() {
+      const portfolioImg = document.getElementById("shortcutImgPortfolio");
+      const catalogImg = document.getElementById("shortcutImgCatalog");
+
+      if (portfolioImg && STORE_CONFIG.shortcuts.portfolioImage) {
+        portfolioImg.src = STORE_CONFIG.shortcuts.portfolioImage;
+        portfolioImg.onerror = () => {
+          portfolioImg.onerror = null;
+          portfolioImg.src = "https://placehold.co/480x480/fcecf1/8f3b49?text=Nori+1";
+        };
+      }
+
+      if (catalogImg && STORE_CONFIG.shortcuts.catalogImage) {
+        catalogImg.src = STORE_CONFIG.shortcuts.catalogImage;
+        catalogImg.onerror = () => {
+          catalogImg.onerror = null;
+          catalogImg.src = "https://placehold.co/480x480/fcecf1/8f3b49?text=Nori+2";
+        };
+      }
+    }
+
+    /**
+     * เปิดป๊อปอัพแสดงข้อมูลบริการตามประเภทที่เลือก (งานป้าย / สติกเกอร์ / ธีมไลน์ / ทำเว็บ)
+     * @param {string} serviceKey - คีย์ของบริการใน STORE_CONFIG.serviceModals
+     */
+    function openServiceModal(serviceKey) {
+      const data = STORE_CONFIG.serviceModals[serviceKey];
+      const backdrop = document.getElementById("serviceModalBackdrop");
+      const titleEl = document.getElementById("serviceModalTitle");
+      const imgWrapEl = document.getElementById("serviceModalImgWrap");
+      const imgEl = document.getElementById("serviceModalImg");
+      const rateListEl = document.getElementById("serviceModalRateList");
+      const noteEl = document.getElementById("serviceModalNote");
+      const actionBtnEl = document.getElementById("serviceModalActionBtn");
+      const actionLabelEl = document.getElementById("serviceModalActionLabel");
+
+      if (!data || !backdrop || !titleEl || !rateListEl) return;
+
+      titleEl.textContent = data.title;
+
+      // แสดงรูปตัวอย่าง 1 รูป (สำหรับงานป้าย สติกเกอร์ และทำเว็บ)
+      if (data.image && imgWrapEl && imgEl) {
+        imgEl.src = data.image;
+        imgEl.alt = data.imageAlt || `ตัวอย่าง${data.title}`;
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          imgEl.src = `https://placehold.co/640x400/fcecf1/8f3b49?text=${encodeURIComponent(data.title)}`;
+        };
+        imgWrapEl.classList.remove("hidden");
+      } else if (imgWrapEl) {
+        imgWrapEl.classList.add("hidden");
+      }
+
+      // แสดงรายการเรทราคาแต่ละแบบ
+      rateListEl.innerHTML = "";
+      (data.rates || []).forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "service-rate-item";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = item.name;
+
+        const priceSpan = document.createElement("span");
+        priceSpan.className = "service-rate-price";
+        priceSpan.textContent = item.price;
+
+        li.appendChild(nameSpan);
+        li.appendChild(priceSpan);
+        rateListEl.appendChild(li);
+      });
+
+      // แสดงหมายเหตุ (ถ้ามี)
+      if (data.note && noteEl) {
+        noteEl.textContent = data.note;
+        noteEl.classList.remove("hidden");
+      } else if (noteEl) {
+        noteEl.classList.add("hidden");
+      }
+
+      // แสดงปุ่มเชื่อมลิงก์ในป๊อปอัพ (สำหรับงานป้าย สติกเกอร์ ทำเว็บ หรือหากมี linkLabel)
+      if (data.linkLabel && actionBtnEl && actionLabelEl) {
+        actionLabelEl.textContent = data.linkLabel;
+        actionBtnEl.classList.remove("hidden");
+
+        // ล้างตัวจัดการคลิกเดิมก่อนตั้งค่าใหม่
+        const newBtn = actionBtnEl.cloneNode(true);
+        actionBtnEl.parentNode.replaceChild(newBtn, actionBtnEl);
+
+        if (data.linkUrl) {
+          newBtn.setAttribute("href", data.linkUrl);
+          newBtn.setAttribute("target", "_blank");
+          newBtn.setAttribute("rel", "noopener noreferrer");
+        } else {
+          newBtn.setAttribute("href", "#");
+          newBtn.removeAttribute("target");
+          newBtn.removeAttribute("rel");
+          newBtn.addEventListener("click", (event) => {
+            event.preventDefault();
+            showToast(`รอใส่ลิงก์สำหรับ “${data.title}” ที่ STORE_CONFIG.serviceModals.${serviceKey}.linkUrl`);
+          });
+        }
+      } else if (actionBtnEl) {
+        actionBtnEl.classList.add("hidden");
+      }
+
+      backdrop.classList.add("is-open");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    /**
+     * ปิดป๊อปอัพแสดงข้อมูลบริการ
+     */
+    function closeServiceModal() {
+      const backdrop = document.getElementById("serviceModalBackdrop");
+      if (!backdrop) return;
+
+      backdrop.classList.remove("is-open");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    /**
+     * ตั้งค่าปุ่มปิด การคลิกพื้นที่ด้านนอก และปุ่ม Esc สำหรับปิดป๊อปอัพ
+     */
+    function setupServiceModalEvents() {
+      const backdrop = document.getElementById("serviceModalBackdrop");
+      const closeBtn = document.getElementById("serviceModalCloseBtn");
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", closeServiceModal);
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener("click", (event) => {
+          if (event.target === backdrop) {
+            closeServiceModal();
+          }
+        });
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeServiceModal();
+        }
+      });
+    }
+
+    /**
+     * ผูกลิงก์ปุ่มหลักและการ์ดทางลัดทั้งหมดตามค่าใน STORE_CONFIG.links
+     */
+    function bindActionLinks() {
+      const linkNodes = document.querySelectorAll("[data-link-key]");
+
+      linkNodes.forEach((el) => {
+        const key = el.getAttribute("data-link-key");
+        const label = el.getAttribute("data-link-label") || "ปุ่มนี้";
+        const url = STORE_CONFIG.links[key];
+
+        if (url) {
+          el.setAttribute("href", url);
+          el.setAttribute("target", "_blank");
+          el.setAttribute("rel", "noopener noreferrer");
+        } else {
+          el.setAttribute("href", "#");
+          el.addEventListener("click", (event) => {
+            event.preventDefault();
+            showToast(`รอใส่ลิงก์เดิมสำหรับปุ่ม “${label}” ใน STORE_CONFIG.links.${key}`);
+          });
+        }
+      });
+    }
+
+    /**
+     * ตั้งค่าปุ่มบริการทั้ง 5 รายการ:
+     * - งานป้าย / สติกเกอร์ / ธีมไลน์ / ทำเว็บ -> เปิดป๊อปอัพข้อมูลและเรทราคา
+     * - เข้ากลุ่ม -> เชื่อมลิงก์โดยตรง
+     */
+    function bindServiceItems() {
+      const serviceNodes = document.querySelectorAll("[data-service-key]");
+
+      serviceNodes.forEach((el) => {
+        const key = el.getAttribute("data-service-key");
+
+        if (key === "group") {
+          const groupUrl = STORE_CONFIG.services.group;
+          el.setAttribute("data-clickable", "true");
+
+          if (groupUrl) {
+            el.setAttribute("href", groupUrl);
+            el.setAttribute("target", "_blank");
+            el.setAttribute("rel", "noopener noreferrer");
+          } else {
+            el.setAttribute("href", "#");
+            el.addEventListener("click", (event) => {
+              event.preventDefault();
+              showToast("รอใส่ลิงก์สำหรับปุ่ม “เข้ากลุ่ม” ใน STORE_CONFIG.services.group");
+            });
+          }
+          return;
+        }
+
+        // บริการอีก 4 รายการ (งานป้าย, สติกเกอร์, ธีมไลน์, ทำเว็บ) เปิดป๊อปอัพ
+        el.setAttribute("data-clickable", "true");
+        el.addEventListener("click", () => {
+          openServiceModal(key);
+        });
+      });
+    }
+
+    /**
+     * อัปเดตไอคอนและสถานะการเข้าถึงของปุ่มเปิด/ปิดเสียงมุมขวาล่าง
+     */
+    function updateSoundButtonUI() {
+      const btn = document.getElementById("soundToggleBtn");
+      const iconMuted = document.getElementById("iconMuted");
+      const iconUnmuted = document.getElementById("iconUnmuted");
+      if (!btn || !iconMuted || !iconUnmuted) return;
+
+      btn.setAttribute("aria-pressed", String(isSoundOn));
+      btn.setAttribute("aria-label", isSoundOn ? "ปิดเสียง" : "เปิดเสียง");
+
+      if (isSoundOn) {
+        iconMuted.classList.add("hidden");
+        iconUnmuted.classList.remove("hidden");
+      } else {
+        iconMuted.classList.remove("hidden");
+        iconUnmuted.classList.add("hidden");
+      }
+    }
+
+    /**
+     * ตั้งค่าระบบเปิด/ปิดเสียงเมื่อผู้ใช้แตะปุ่มมุมขวาล่าง
+     * รองรับทั้งไฟล์เสียงแยก (<audio>) และเสียงจากวิดีโอในบล็อกสื่อ
+     */
+    function setupAudioControl() {
+      const btn = document.getElementById("soundToggleBtn");
+      const audioEl = document.getElementById("bgAudio");
+      if (!btn || !audioEl) return;
+
+      if (STORE_CONFIG.audio.src) {
+        audioEl.src = STORE_CONFIG.audio.src;
+      }
+
+      btn.addEventListener("click", async () => {
+        const nextState = !isSoundOn;
+
+        try {
+          const hasAudioFile = Boolean(STORE_CONFIG.audio.src);
+          const hasVideoAudio = Boolean(STORE_CONFIG.audio.useVideoAudio && showcaseVideoEl);
+
+          if (hasAudioFile) {
+            if (nextState) {
+              audioEl.muted = false;
+              await audioEl.play();
+            } else {
+              audioEl.pause();
+            }
+            isSoundOn = nextState;
+            updateSoundButtonUI();
+            return;
+          }
+
+          if (hasVideoAudio) {
+            showcaseVideoEl.muted = !nextState;
+            if (nextState && showcaseVideoEl.paused) {
+              await showcaseVideoEl.play();
+            }
+            isSoundOn = nextState;
+            updateSoundButtonUI();
+            return;
+          }
+
+          // กรณียังไม่ได้แนบไฟล์เสียงหรือไฟล์วิดีโอเดิม: สลับไอคอนให้ทดสอบได้พร้อมแจ้งเตือนอย่างสุภาพ
+          isSoundOn = nextState;
+          updateSoundButtonUI();
+          if (isSoundOn) {
+            showToast("รอไฟล์เสียงหรือวิดีโอเดิมของร้านในโฟลเดอร์ assets/");
+          }
+        } catch (error) {
+          isSoundOn = false;
+          updateSoundButtonUI();
+          showToast("ไม่สามารถเล่นเสียงได้ในขณะนี้ กรุณาตรวจสอบไฟล์เสียงใน assets/");
+        }
+      });
+
+      updateSoundButtonUI();
+    }
+
+    /**
+     * เริ่มต้นการทำงานทั้งหมดเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderStoreLogo();
+      renderShortcutImages();
+      renderMediaBlock();
+      bindActionLinks();
+      bindServiceItems();
+      setupServiceModalEvents();
+      setupAudioControl();
+    });
+  </script>
+</body>
+</html>
